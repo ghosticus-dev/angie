@@ -27,3 +27,7 @@ mgba/scripts/*
 .idea/
 .vscode/
 !mgba/qt.ini.example
+
+# Local launcher copies can contain private model paths.
+/Start-Angie*.cmd
+!/Start-Angie.example.cmd

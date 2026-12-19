@@ -6,7 +6,7 @@ Angie plays a Game Boy Advance game through mGBA on Windows. A local vision mode
 
 The clean Windows install passed 263 automated tests. The controller also completed one turn with a local Qwen3.5-0.8B vision model, the Lua bridge and simulated emulator callbacks over loopback. It returned to pause and shut down its model server. This checks the controller and inference path with synthetic input.
 
-**Live gameplay is unverified.** In two tests with mGBA 0.10.5, the launcher stopped when the emulator lost foreground focus before the bridge was ready. The guard prevents keyboard input from reaching an unrelated window. Keep it enabled. If the launcher stops, use the manual setup below. The default 4B profile and the alternative launch profiles still need live testing.
+**Live gameplay is unverified.** In two tests with mGBA 0.10.5, the launcher stopped when the emulator lost foreground focus before the bridge was ready. The guard prevents keyboard input from reaching an unrelated window. Keep it enabled. If the launcher stops, use the manual setup below.
 
 ## Try the monitor
 
@@ -25,12 +25,52 @@ Open http://127.0.0.1:8766 and stop the server with Ctrl+C. An empty session lis
 
 1. Put a portable Windows mGBA 0.10.5 distribution with Lua scripting in `mgba/`. Keep [the bridge](mgba/scripts/angie_bridge.lua). Create an empty `mgba/portable.ini` and merge [the scripting shortcut](mgba/qt.ini.example) into `mgba/qt.ini` with mGBA closed. Keep your existing settings.
 2. Place exactly one legally obtained `.gba` file in `roms/`. Back up your saves. The ROM hash separates game memories. The agent can change game state.
-3. Install a multimodal llama.cpp server and its matching DLLs in `llama/`. The default launcher expects `llama/llama-server.exe`, `models/Qwen3.5-4B-Q4_K_M.gguf` and `models/mmproj-F16.gguf`. Obtain compatible weights and their matching vision projector separately. Review each provider's terms. No weights, game data or external runtimes are bundled.
-4. Close other mGBA sessions. Run `.\Start-Angie.cmd -CheckOnly`, then `.\Start-Angie.cmd`. Let the launcher finish sending the scripting shortcut before switching windows. Play starts paused. Choose **Step** to test one turn, **Resume** for continuous input or **Stop** to close the session. The alternative 9B, Gemma4 and Qwen3.6 scripts specify their own model files and memory profiles.
+3. Install a multimodal llama.cpp build with its matching DLLs in `llama/`. Follow [Choose a vision model](#choose-a-vision-model) below before starting the emulator.
+
+## Choose a vision model
+
+Copy the [example launcher](Start-Angie.example.cmd) once from the repository root. The copy is ignored by Git so you can keep local paths in it. If you already have a customized launcher, merge the example settings into your copy.
+
+```powershell
+Copy-Item .\Start-Angie.example.cmd .\Start-Angie.cmd -Confirm
+```
+
+Angie sends screenshots to a local llama.cpp server. Choose a vision-capable model that your server build supports. Obtain the language weights and the **matching vision projector** from the model publisher or the same compatible GGUF conversion. The projector converts images into input the language model can use. A text-only model cannot gain vision by adding an arbitrary projector. Identical projector filenames across model releases do not establish compatibility.
+
+Edit the three paths near the top of your copy. Keep the quotes and use one folder per model to avoid mixing up projectors. The example uses the following files.
+
+| Setting | Example path from the checkout | Purpose |
+| --- | --- | --- |
+| `ANGIE_SERVER_EXECUTABLE` | `llama/llama-server.exe` | llama.cpp server |
+| `ANGIE_SERVER_MODEL` | `models/vision/Qwen3.5-0.8B-Q4_K_M.gguf` | Language weights passed with `-m` |
+| `ANGIE_SERVER_MMPROJ` | `models/vision/mmproj-F16.gguf` | Vision projector passed with `--mmproj` |
+
+To switch models, stop Angie and any separately managed server using its endpoint. Update **both** model paths in `Start-Angie.cmd`. For example, replace the two lines with the following, substituting your actual filenames. In a batch file, `%~dp0` is the folder containing the launcher. Absolute paths also work.
+
+```bat
+set "ANGIE_SERVER_MODEL=%~dp0models\second-model\weights.gguf"
+set "ANGIE_SERVER_MMPROJ=%~dp0models\second-model\mmproj.gguf"
+```
+
+The example starts on CPU. To use a GPU-enabled server, raise `ANGIE_SERVER_GPU_LAYERS` gradually. Set `ANGIE_SERVER_MMPROJ_OFFLOAD=1` to offload the projector if memory allows. The model must support the selected context. Angie accepts 16384, 32768 or 65536 tokens with one server slot. The example keeps the client and server contexts equal. Keep input tokens plus reserve within that total. Review the model license before use. No weights or external runtimes are bundled.
+
+### Check vision before playing
+
+From the repository root, supply a local PNG with recognizable content. This check needs no ROM or emulator. It runs a real observation without sending controller input.
+
+```powershell
+.\Start-Angie.cmd -ModelCheck ".\sample screenshot.png"
+```
+
+Replace the filename with your image. Without an image argument, the check uses `agent/data/captures/current.png`. Check that the printed description matches what you see. A successful request alone cannot establish visual accuracy. The local report in `agent/data/backend-checks/report.json` can include private paths and model output. If loading fails, check the file pairing, server support and memory budget before retrying.
+
+### Start and stop
+
+Close other mGBA sessions. Run `.\Start-Angie.cmd -CheckOnly` to check the emulator setup, ROM, backend files and memory. Then run `.\Start-Angie.cmd` and leave the emulator in focus while the launcher loads the script. Play starts paused. Choose **Step** for one turn, **Resume** for continuous input or **Stop** to close the session.
 
 ### Manual bridge setup
 
-If window automation fails, start mGBA with the game and open Tools → Scripting. Create `agent/data/captures` first. Set `ANGIE_ROOT` in Lua to the absolute checkout directory with forward slashes, then run `dofile(ANGIE_ROOT .. "/mgba/scripts/angie_bridge.lua")`. In PowerShell run `.\.venv\Scripts\angie run --ui`. The runtime can start its configured server. With a server already running, `angie check` reports health and attempts a capture.
+If window automation fails, start mGBA with the game and open Tools → Scripting. Create `agent/data/captures` first. Set `ANGIE_ROOT` in Lua to the absolute checkout directory with forward slashes, then run `dofile(ANGIE_ROOT .. "/mgba/scripts/angie_bridge.lua")`. In PowerShell run `.\Start-Angie.cmd -Manual` to use the same model settings without window automation. Open http://127.0.0.1:8766 in your browser. With a server already running, `angie check` reports health and attempts a capture.
 
 ## How a turn works
 
