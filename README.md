@@ -46,3 +46,7 @@ For a conservative first session, set `$env:ANGIE_MAX_SEQUENCE_PRESSES = "1"` be
 Windows console APIs, emulator UI automation and GPU memory requirements limit portability. Model output can be wrong and small cursor changes can be missed. Loopback assumes trusted local processes. Keep these ports private. Screenshots, game details, model responses and memory under `agent/data/` may contain personal information and are stored unencrypted. Inspect before sharing logs.
 
 Run `.\.venv\Scripts\python -m unittest discover -s tests`. Tests use synthetic inputs and mocks. Real gameplay also requires checking a capture, a single input, pause and shutdown with your own assets. Only one controller should run at a time.
+
+## License
+
+Original project code is available under the [MIT License](LICENSE). Third-party dependencies and external assets retain their own terms.

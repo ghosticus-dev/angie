@@ -51,7 +51,7 @@ class EmulatorClient:
 
     def capture(self) -> Path:
         parts = self.command("CAPTURE")
-        if len(parts) != 1 or Path(parts[0]).resolve() != CAPTURE.resolve():
+        if not parts or Path(" ".join(parts)).resolve() != CAPTURE.resolve():
             raise EmulatorError("Unexpected capture path")
         if not CAPTURE.is_file() or CAPTURE.stat().st_size == 0:
             raise EmulatorError("Capture is missing or empty")
