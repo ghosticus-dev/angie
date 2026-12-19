@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Angie • Monitor</title>
+  <link rel="stylesheet" href="/ui.css">
+  <link rel="stylesheet" href="/ui-extra.css">
+  <script defer src="/ui.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brandmark">A/</span><div><h1>ANGIE</h1><p>COGNITIVE LOOP MONITOR</p></div></div>
+    <div class="live"><span id="live-dot"></span><span id="live-label">CONNECTING</span></div>
+  </header>
+  <main>
+    <aside class="sidebar">
+      <section class="panel"><h2>RUNTIME</h2><dl id="status-grid"></dl></section>
+      <section class="panel"><h2>RUN HISTORY</h2><label for="session-search">Find a run</label><input id="session-search" type="search" placeholder="Scene, date, or run ID"><label for="session-select">Inspect run</label><select id="session-select"></select><p id="session-summary" class="hint"></p><button id="current-run" type="button">View current run</button><button id="continue-run" type="button" disabled>Continue this run</button><p class="hint">Continue uses this journal with the current emulator state and stays paused. Start Angie to enable it. Runs before a memory reset remain viewable.</p><p id="session-message" class="memory-message" role="status" aria-live="polite"></p></section>
+      <section class="panel" id="controls-panel" hidden><h2>CONTROLS</h2><div class="controls"><button data-command="pause">Pause</button><button data-command="resume">Resume</button><button data-command="step">Step</button><button data-command="stop" class="danger">Stop</button></div><p class="hint">These buttons use the same runtime controls as the CLI keys.</p></section>
+      <section class="panel memory-panel"><h2>MEMORY</h2><dl id="memory-grid"></dl><div class="memory-controls"><button data-reset="session">New session</button><button data-reset="learned">Forget learned</button><button data-reset="full" class="danger">Full reset</button></div><p class="hint">A live reset pauses Angie at the next turn boundary. Resume when ready. Audit history stays available.</p><p id="memory-message" class="memory-message" role="status" aria-live="polite"></p></section>
+      <section class="panel legend" id="stages-panel"><h2>STAGES</h2><p><i class="blue"></i> Observe <i class="purple"></i> Reason <i class="amber"></i> Act <i class="green"></i> Result</p></section>
+    </aside>
+    <section class="timeline"><div class="timeline-head"><div><span class="eyebrow" id="view-eyebrow">JOURNAL</span><h2 id="view-title">Angie's journey</h2></div><div class="timeline-tools"><div class="view-toggle" role="group" aria-label="Display mode"><button id="journal-mode" type="button" aria-pressed="true">Journal</button><button id="detailed-mode" type="button" aria-pressed="false">Detailed</button></div><span id="feed-state">Loading…</span></div></div><div id="feed"></div><button id="older">Load older events</button></section>
+  </main>
+  <dialog id="image-dialog"><button id="close-image" aria-label="Close image">×</button><img id="large-image" alt="Capture enlarged"></dialog>
+</body>
+</html>

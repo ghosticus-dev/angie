@@ -1,0 +1,2 @@
+# Optional Windows Python 3.12 baseline. Install before pip install -e .
+Pillow==13.0.0

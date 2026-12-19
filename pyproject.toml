@@ -1,0 +1,19 @@
+[project]
+name = "angie"
+version = "0.1.0"
+description = "Local visual game-playing agent for mGBA"
+requires-python = ">=3.11"
+dependencies = ["Pillow>=10"]
+
+[project.scripts]
+angie = "angie.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["agent/src"]
+
+[tool.setuptools.package-data]
+angie = ["ui.html", "ui.css", "ui-extra.css", "ui.js"]
