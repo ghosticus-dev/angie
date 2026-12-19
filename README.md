@@ -74,7 +74,7 @@ Replace the filename with your image. Without an image argument, the check uses 
 
 ### Start and stop
 
-Close other mGBA sessions. Run `.\Start-Angie.cmd -CheckOnly` to check the emulator setup, ROM, backend files and memory. Then run `.\Start-Angie.cmd` and leave the emulator in focus while the launcher loads the script. Play starts paused. Choose **Step** for one turn, **Resume** for continuous input or **Stop** to close the session.
+Close other mGBA sessions. Run `.\Start-Angie.cmd -CheckOnly` to check the emulator setup, ROM, backend files and memory. Then run `.\Start-Angie.cmd` and leave the emulator in focus while the launcher loads the script. Play starts paused. Choose **Step** for one turn, **Resume** for continuous input or **Stop** to close the session. You can also run [Stop-Angie.cmd](Stop-Angie.cmd) for any model using the default monitor port.
 
 ### Manual bridge setup
 
