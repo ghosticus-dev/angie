@@ -1,6 +1,14 @@
 # Angie
 
-Angie plays a Game Boy Advance game through mGBA on Windows. A local vision model sees screenshots, proposes short button sequences and describes what changed. You can watch the decisions, pause the loop or step through a single turn from a browser.
+Angie is an early experimental build that asks whether a single vision-capable large language model can learn to play a complex video game using screenshots, a retro controller and minimal pre-written tools.
+
+The model sees a Game Boy Advance screen through mGBA on Windows. It can try a direction, press a button or wait, then look at the next screen. If walking north leads to a locked door, for example, Angie can record the result and recall it when she returns. The challenge is deciding what to try next without a pre-written walkthrough.
+
+## What “learning” means here
+
+Angie stores observations, attempted actions and outcomes in a local journal. The same model can use that history to revise a plan on a later turn. Its weights stay fixed. Whether those memories translate into sustained progress through a game is still an open question.
+
+The model gets a small set of controls. The surrounding Python code checks frame freshness, tracks menu selections, limits button sequences and interrupts repeated actions. Those hand-written rules can influence play. The browser monitor lets you inspect a decision, pause or step through a turn.
 
 ## Verification and launcher limitation
 
